@@ -62,17 +62,15 @@
 <section class="panel">
 <h2>Nueva tarea</h2>
 <p class="muted">Añade algo a tu lista de pendientes.</p>
-<form method="post">
+<form method="post" action="{% url 'task_create' %}">
 {% csrf_token %}
 <label for="title">Título de la tarea</label>
-<input id="title" name="title" placeholder="Ej. Preparar la exposición" required maxlength="100">
+<input id="title" name="title" value="{{ draft_title }}" placeholder="Ej. Preparar la exposición" required maxlength="100">
 <label for="description">Descripción <span class="muted">(opcional)</span>
 </label>
-<textarea id="description" name="description" placeholder="Escribe los detalles..." maxlength="500">
-</textarea>
-<button type="submit" class="btn primary wide" disabled>＋ Registrar tarea</button>
+<textarea id="description" name="description" placeholder="Escribe los detalles..." maxlength="500">{{ draft_description }}</textarea>
+<button type="submit" class="btn primary wide">＋ Registrar tarea</button>
 </form>
-<p class="muted">Registro disponible en la siguiente fase.</p>
 </section>
 <section aria-label="Mis tareas">
 <div class="list-head">
@@ -92,24 +90,24 @@
 <h3>{{ task.title }}</h3>
 <p>{{ task.description|default:'Sin descripción' }}</p>
 <div class="actions">
-<form method="post">
+<form method="post" action="{% url 'task_complete' task.id %}">
 {% csrf_token %}
-<button type="submit" class="btn success" disabled>{% if task.completed %}↶ Marcar pendiente{% else %}✓ Completar{% endif %}</button>
+<button type="submit" class="btn success" name="completed" value="{% if task.completed %}false{% else %}true{% endif %}">{% if task.completed %}↶ Marcar pendiente{% else %}✓ Completar{% endif %}</button>
 </form>
-<form method="post">
+<form method="post" action="{% url 'task_delete' task.id %}" onsubmit="return confirm('¿Deseas eliminar esta tarea?')">
 {% csrf_token %}
-<button type="submit" class="btn danger" disabled>Eliminar</button>
+<button type="submit" class="btn danger">Eliminar</button>
 </form>
 </div>
 <details class="edit">
 <summary>Editar tarea</summary>
-<form method="post">
+<form method="post" action="{% url 'task_edit' task.id %}">
 {% csrf_token %}
 <label for="title-{{ task.id }}">Título</label>
 <input id="title-{{ task.id }}" name="title" value="{{ task.title }}" required maxlength="100">
 <label for="desc-{{ task.id }}">Descripción</label>
 <textarea id="desc-{{ task.id }}" name="description" maxlength="500">{{ task.description }}</textarea>
-<button type="submit" class="btn primary wide" disabled>Guardar cambios</button>
+<button type="submit" class="btn primary wide">Guardar cambios</button>
 </form>
 </details>
 </article>{% empty %}<div class="empty">
