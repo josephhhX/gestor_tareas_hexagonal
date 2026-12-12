@@ -1,0 +1,125 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow | Gestión de tareas</title>
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+<div class="nav">
+<div class="brand">
+<span class="logo" aria-hidden="true">✓</span>TaskFlow</div>
+<div class="navright">
+<span class="arch">{{ architecture }}</span>
+<button class="btn" id="theme" type="button" aria-label="Cambiar tema">☾</button>
+</div>
+</div>
+</header>
+<main>
+<section class="hero">
+<div>
+<div class="eyebrow">Tu espacio de trabajo</div>
+<h1>Gestión de tareas</h1>
+<p>Organiza tus pendientes y avanza a tu propio ritmo.</p>
+</div>
+<div class="progress">
+<div class="eyebrow">Tu progreso</div>
+<strong>{{ percent }}%</strong>
+<div class="track" role="progressbar" aria-label="Tareas completadas" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+<span id="progress-fill" data-percent="{{ percent }}">
+</span>
+</div>
+</div>
+</section>
+{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
+<div class="stats">
+<div class="stat">
+<span class="stat-icon">▤</span>
+<div>
+<b>{{ total }}</b>
+<span class="muted">Total de tareas</span>
+</div>
+</div>
+<div class="stat">
+<span class="stat-icon">◷</span>
+<div>
+<b>{{ pending }}</b>
+<span class="muted">Pendientes</span>
+</div>
+</div>
+<div class="stat">
+<span class="stat-icon">✓</span>
+<div>
+<b>{{ completed }}</b>
+<span class="muted">Completadas</span>
+</div>
+</div>
+</div>
+<div class="workspace">
+<section class="panel">
+<h2>Nueva tarea</h2>
+<p class="muted">Añade algo a tu lista de pendientes.</p>
+<form method="post">
+{% csrf_token %}
+<label for="title">Título de la tarea</label>
+<input id="title" name="title" placeholder="Ej. Preparar la exposición" required maxlength="100">
+<label for="description">Descripción <span class="muted">(opcional)</span>
+</label>
+<textarea id="description" name="description" placeholder="Escribe los detalles..." maxlength="500">
+</textarea>
+<button type="submit" class="btn primary wide" disabled>＋ Registrar tarea</button>
+</form>
+<p class="muted">Registro disponible en la siguiente fase.</p>
+</section>
+<section aria-label="Mis tareas">
+<div class="list-head">
+<h2>Mis tareas</h2>
+<span class="muted">{{ total }} en total</span>
+</div>
+<div class="filters" aria-label="Filtrar tareas">
+<button type="button" class="filter active" data-filter="all" aria-pressed="true">Todas</button>
+<button type="button" class="filter" data-filter="pending" aria-pressed="false">Pendientes</button>
+<button type="button" class="filter" data-filter="done" aria-pressed="false">Completadas</button>
+</div>
+{% for task in tasks %}<article class="task {% if task.completed %}done{% else %}pending{% endif %}" data-state="{% if task.completed %}done{% else %}pending{% endif %}">
+<div class="task-top">
+<span class="pill">{% if task.completed %}✓ Completada{% else %}◷ Pendiente{% endif %}</span>
+<span class="muted">#{{ task.id }}</span>
+</div>
+<h3>{{ task.title }}</h3>
+<p>{{ task.description|default:'Sin descripción' }}</p>
+<div class="actions">
+<form method="post">
+{% csrf_token %}
+<button type="submit" class="btn success" disabled>{% if task.completed %}↶ Marcar pendiente{% else %}✓ Completar{% endif %}</button>
+</form>
+<form method="post">
+{% csrf_token %}
+<button type="submit" class="btn danger" disabled>Eliminar</button>
+</form>
+</div>
+<details class="edit">
+<summary>Editar tarea</summary>
+<form method="post">
+{% csrf_token %}
+<label for="title-{{ task.id }}">Título</label>
+<input id="title-{{ task.id }}" name="title" value="{{ task.title }}" required maxlength="100">
+<label for="desc-{{ task.id }}">Descripción</label>
+<textarea id="desc-{{ task.id }}" name="description" maxlength="500">{{ task.description }}</textarea>
+<button type="submit" class="btn primary wide" disabled>Guardar cambios</button>
+</form>
+</details>
+</article>{% empty %}<div class="empty">
+<div class="empty-icon">☷</div>
+<strong>No hay tareas registradas.</strong>Registra tu primera tarea para comenzar.</div>{% endfor %}<div class="empty" id="filtered-empty" hidden>No hay tareas con este estado.</div>
+</section>
+</div>
+</main>
+<footer>TaskFlow · Gestión de tareas · {{ architecture }}</footer>
+<script src="{% static 'js/main.js' %}" defer>
+</script>
+</body>
+</html>
