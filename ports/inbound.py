@@ -1,1 +1,18 @@
-"""Interface for task management operations."""
+from typing import Protocol
+from uuid import UUID
+
+from domain.entities import Task
+
+
+class TaskUseCases(Protocol):
+    def create(self, title: str, description: str = "") -> Task: ...
+
+    def list_all(self) -> list[Task]: ...
+
+    def get(self, task_id: UUID) -> Task: ...
+
+    def update(self, task_id: UUID, title: str, description: str = "") -> Task: ...
+
+    def set_completed(self, task_id: UUID, completed: bool) -> Task: ...
+
+    def delete(self, task_id: UUID) -> None: ...
